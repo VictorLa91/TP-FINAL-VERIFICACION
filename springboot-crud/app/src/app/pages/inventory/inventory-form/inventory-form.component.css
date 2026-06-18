@@ -1,0 +1,6 @@
+/* Estilos del formulario de inventario */
+select.appearance-none {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}

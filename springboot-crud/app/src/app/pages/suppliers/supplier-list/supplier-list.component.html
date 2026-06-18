@@ -1,0 +1,114 @@
+<app-page-breadcrumb pageTitle="Gestión de Proveedores" />
+
+@if (successMessage) {
+  <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex-1">
+      <app-alert
+        variant="success"
+        title="Operación correcta"
+        [message]="successMessage"
+        [showLink]="false"
+      />
+    </div>
+    <button
+      type="button"
+      (click)="dismissSuccess()"
+      class="shrink-0 self-end text-sm font-medium text-gray-500 underline hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+    >
+      Cerrar
+    </button>
+  </div>
+}
+
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <!-- Buscador -->
+  <div class="relative w-full max-w-md">
+    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+      <svg width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <input
+      type="text"
+      placeholder="Buscar por nombre..."
+      (input)="onSearch($event)"
+      class="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pl-11 pr-4 text-sm text-black outline-none focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:text-white dark:bg-gray-900 dark:focus:border-brand-800"
+    />
+  </div>
+
+  <app-button
+    variant="primary"
+    size="md"
+    [startIcon]="plusIcon"
+    (btnClick)="goToNewSupplier()"
+  >
+    Nuevo Proveedor
+  </app-button>
+</div>
+
+<div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-default dark:border-white/[0.05] dark:bg-white/[0.03]">
+  <div class="max-w-full overflow-x-auto">
+    <table class="min-w-full">
+      <thead class="border-b border-gray-100 bg-gray-50 dark:border-white/[0.05] dark:bg-white/[0.02]">
+        <tr>
+          <th class="px-5 py-4 text-left text-theme-xs font-semibold text-gray-500 uppercase tracking-wider dark:text-gray-400">Nombre</th>
+          <th class="px-5 py-4 text-left text-theme-xs font-semibold text-gray-500 uppercase tracking-wider dark:text-gray-400">Medio de contacto</th>
+          <th class="px-5 py-4 text-left text-theme-xs font-semibold text-gray-500 uppercase tracking-wider dark:text-gray-400">Dirección</th>
+          <th class="px-5 py-4 text-right text-theme-xs font-semibold text-gray-500 uppercase tracking-wider dark:text-gray-400">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 dark:divide-white/[0.05]">
+        @if (loading) {
+          <tr>
+            <td colspan="4" class="px-5 py-10 text-center text-gray-500 dark:text-gray-400">
+              Cargando directorio de proveedores...
+            </td>
+          </tr>
+        } @else if (filteredSuppliers.length === 0) {
+          <tr>
+            <td colspan="4" class="px-5 py-10 text-center text-gray-500 dark:text-gray-400">
+              No se encontraron proveedores registrados.
+            </td>
+          </tr>
+        } @else {
+          @for (supplier of filteredSuppliers; track supplier.id) {
+            <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.01] transition-colors">
+              <td class="px-5 py-4 text-sm font-medium text-gray-900 dark:text-white">
+                {{ supplier.name }}
+              </td>
+              <td class="px-5 py-4 text-sm text-gray-600 dark:text-gray-400">
+                {{ supplier.contact || 'N/D' }}
+              </td>
+              <td class="px-5 py-4 text-sm text-gray-600 dark:text-gray-400">
+                {{ supplier.address || 'Sin dirección' }}
+              </td>
+              <td class="px-5 py-4 text-right text-sm font-medium">
+                <div class="flex items-center justify-end gap-3">
+                  <a
+                    [routerLink]="['/suppliers/edit', supplier.id]"
+                    class="text-brand-500 hover:text-brand-700 transition-colors"
+                    title="Editar"
+                  >
+                    <svg class="fill-current" width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15.8333 2.50001C16.0523 2.28106 16.3493 2.15802 16.6589 2.15802C16.9685 2.15802 17.2656 2.28106 17.4845 2.50001C17.7035 2.71895 17.8265 3.01598 17.8265 3.3256C17.8265 3.63522 17.7035 3.93224 17.4845 4.15119L16.6666 4.9691L15.0308 3.33334L15.8333 2.50001ZM14.0833 4.28084L2.8789 15.4853C2.63545 15.7287 2.47906 16.0445 2.43388 16.3858L2.17173 18.3519C2.15485 18.4786 2.17124 18.6075 2.21918 18.7247C2.26711 18.842 2.34471 18.9428 2.44366 19.0163C2.5426 19.0898 2.659 19.1332 2.7802 19.1419C2.9014 19.1505 3.02269 19.1241 3.13108 19.0654L5.02084 18.0441C5.34088 17.8711 5.60774 17.6042 5.78074 17.2842L17 6.0649L15.3642 4.42913L14.0833 4.28084ZM4.16667 15.8333L14.1667 5.83334L15 6.66667L5 16.6667L4.16667 15.8333Z" fill=""/>
+                    </svg>
+                  </a>
+                  <button
+                    type="button"
+                    (click)="onDelete(supplier.id!)"
+                    class="text-meta-1 hover:text-red-700 transition-colors"
+                    title="Eliminar"
+                  >
+                    <svg class="fill-current" width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M16.6667 4.16667H13.75V3.33333C13.75 2.41486 13.0018 1.66667 12.0833 1.66667H7.91667C6.99819 1.66667 6.25 2.41486 6.25 3.33333V4.16667H3.33333C2.8731 4.16667 2.5 4.53976 2.5 5C2.5 5.46024 2.8731 5.83333 3.33333 5.83333H4.16667V16.6667C4.16667 17.5851 4.91486 18.3333 5.83333 18.3333H14.1667C15.0851 18.3333 15.8333 17.5851 15.8333 16.6667V5.83333H16.6667C17.1269 5.83333 17.5 5.46024 17.5 5C17.5 4.53976 17.1269 4.16667 16.6667 4.16667ZM7.91667 3.33333H12.0833V4.16667H7.91667V3.33333ZM14.1667 16.6667H5.83333V5.83333H14.1667V16.6667Z" fill=""/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

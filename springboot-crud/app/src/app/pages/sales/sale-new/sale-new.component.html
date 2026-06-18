@@ -1,0 +1,131 @@
+<app-page-breadcrumb pageTitle="Nueva venta" />
+
+<div class="flex flex-col gap-6 xl:flex-row xl:items-start">
+  <div class="flex-1 space-y-6">
+    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-default dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <h3 class="mb-4 text-base font-semibold text-black dark:text-white">Buscar producto</h3>
+      @if (loading) {
+        <p class="text-sm text-gray-500 dark:text-gray-400">Cargando catálogo...</p>
+      } @else {
+        <div class="relative">
+          <input
+            type="text"
+            [(ngModel)]="search"
+            (input)="onSearchInput()"
+            (focus)="onSearchInput()"
+            autocomplete="off"
+            placeholder="Escriba el nombre del producto..."
+            class="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-black outline-none focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:border-brand-800"
+          />
+          @if (dropdownOpen && filteredProducts.length > 0) {
+            <ul
+              class="absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+            >
+              @for (p of filteredProducts; track p.id) {
+                <li>
+                  <button
+                    type="button"
+                    (click)="pickProduct(p)"
+                    class="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-gray-800 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/[0.05]"
+                  >
+                    <span class="font-medium">{{ p.name }}</span>
+                    <span class="text-gray-500 dark:text-gray-400">
+                      {{ p.price | number : '1.2-2' }} · Stock {{ p.quantity }}
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          @if (dropdownOpen && search.trim() && filteredProducts.length === 0) {
+            <p class="absolute z-30 mt-1 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400">
+              Sin coincidencias
+            </p>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-default dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div class="border-b border-gray-100 px-6 py-4 dark:border-white/[0.05]">
+        <h3 class="font-semibold text-black dark:text-white">Carrito</h3>
+      </div>
+      <div class="max-w-full overflow-x-auto">
+        <table class="min-w-full">
+          <thead class="border-b border-gray-100 bg-gray-50 dark:border-white/[0.05] dark:bg-white/[0.02]">
+            <tr>
+              <th class="px-5 py-3 text-left text-theme-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Producto</th>
+              <th class="px-5 py-3 text-right text-theme-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Precio unit.</th>
+              <th class="px-5 py-3 text-center text-theme-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Cantidad</th>
+              <th class="px-5 py-3 text-right text-theme-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 dark:divide-white/[0.05]">
+            @if (cartEmpty) {
+              <tr>
+                <td colspan="4" class="px-5 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                  Agregue productos desde el buscador.
+                </td>
+              </tr>
+            } @else {
+              @for (line of cart; track line.product.id) {
+                <tr>
+                  <td class="px-5 py-3 text-sm font-medium text-gray-900 dark:text-white">{{ line.product.name }}</td>
+                  <td class="px-5 py-3 text-right text-sm text-gray-600 dark:text-gray-400">
+                    {{ line.product.price | number : '1.2-2' }}
+                  </td>
+                  <td class="px-5 py-3">
+                    <div class="flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        (click)="dec(line)"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 text-lg font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                        aria-label="Disminuir"
+                      >
+                        −
+                      </button>
+                      <span class="min-w-[2rem] text-center text-sm font-medium text-gray-900 dark:text-white">{{ line.quantity }}</span>
+                      <button
+                        type="button"
+                        (click)="inc(line)"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 text-lg font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-white/[0.05]"
+                        aria-label="Aumentar"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </td>
+                  <td class="px-5 py-3 text-right text-sm font-semibold text-gray-900 dark:text-white">
+                    {{ lineSubtotal(line) | number : '1.2-2' }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-full shrink-0 xl:w-80">
+    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-default dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <h3 class="mb-4 font-semibold text-black dark:text-white">Resumen</h3>
+      <div class="mb-6 flex items-baseline justify-between border-b border-gray-100 pb-4 dark:border-white/[0.05]">
+        <span class="text-sm text-gray-600 dark:text-gray-400">Total general</span>
+        <span class="text-2xl font-bold text-brand-600 dark:text-brand-400">{{ totalAmount | number : '1.2-2' }}</span>
+      </div>
+      <p class="mb-4 text-xs text-gray-500 dark:text-gray-400">
+        Los importes se recalculan al instante al cambiar cantidades (sin llamar al servidor). El precio definitivo lo fija el sistema al crear la venta.
+      </p>
+      <div class="flex flex-col gap-3">
+        <app-button variant="outline" size="md" (btnClick)="goBoard()">Ir al monitor</app-button>
+        <app-button variant="primary" size="md" [disabled]="cartEmpty || submitting" (btnClick)="createSale()">
+          {{ submitting ? 'Enviando...' : 'Finalizar pedido' }}
+        </app-button>
+        <p class="text-center text-xs text-gray-500 dark:text-gray-400">
+          La venta queda en estado <span class="font-medium text-yellow-700 dark:text-yellow-400">Pendiente</span> hasta confirmar el cobro en el monitor.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

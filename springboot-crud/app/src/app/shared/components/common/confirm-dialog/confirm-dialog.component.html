@@ -1,0 +1,32 @@
+@if (vm$ | async; as vm) {
+  <app-modal
+    [isOpen]="true"
+    [showCloseButton]="true"
+    className="max-w-lg w-[calc(100%-2rem)] sm:w-full shadow-2xl"
+    (close)="onModalClose()"
+  >
+    <div class="p-6 sm:p-8" (click)="$event.stopPropagation()">
+      <h2 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
+        {{ vm.title }}
+      </h2>
+      <p class="mb-8 whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+        {{ vm.message }}
+      </p>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        @if (vm.mode === 'confirm' && vm.secondaryLabel) {
+          <app-button variant="outline" size="md" (btnClick)="onSecondary()">
+            {{ vm.secondaryLabel }}
+          </app-button>
+        }
+        <app-button
+          variant="primary"
+          size="md"
+          [className]="vm.destructive ? '!bg-error-500 hover:!bg-error-600' : ''"
+          (btnClick)="onPrimary()"
+        >
+          {{ vm.primaryLabel }}
+        </app-button>
+      </div>
+    </div>
+  </app-modal>
+}

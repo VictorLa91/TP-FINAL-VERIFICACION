@@ -1,0 +1,67 @@
+<app-page-breadcrumb [pageTitle]="isEditMode ? 'Editar Proveedor' : 'Nuevo Proveedor'" />
+
+<div class="flex flex-col gap-9">
+  <div class="rounded-xl border border-gray-200 bg-white shadow-default dark:border-white/[0.05] dark:bg-white/[0.03]">
+    <div class="border-b border-gray-100 py-4 px-6.5 dark:border-white/[0.05]">
+      <h3 class="font-semibold text-black dark:text-white">
+        {{ isEditMode ? 'Modificar datos de contacto' : 'Alta en el directorio' }}
+      </h3>
+    </div>
+
+    @if (loading) {
+      <div class="p-6 text-center text-gray-500 dark:text-gray-400">Cargando datos del proveedor...</div>
+    } @else {
+      <form [formGroup]="supplierForm" (ngSubmit)="onSubmit()" class="p-6.5">
+        <div class="mb-4.5">
+          <label class="mb-2.5 block font-medium text-theme-sm text-black dark:text-white">
+            Nombre <span class="text-meta-1">*</span>
+          </label>
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Nombre del proveedor"
+            class="h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden focus:ring-3 bg-transparent text-gray-800 border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800"
+            [class.border-meta-1]="supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched"
+          />
+          @if (supplierForm.get('name')?.invalid && supplierForm.get('name')?.touched) {
+            <p class="mt-1 text-xs text-meta-1">El nombre es obligatorio</p>
+          }
+        </div>
+
+        <div class="mb-4.5">
+          <label class="mb-2.5 block font-medium text-theme-sm text-black dark:text-white">
+            Medio de contacto
+          </label>
+          <input
+            type="text"
+            formControlName="contact"
+            placeholder="Teléfono, correo, etc."
+            class="h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden focus:ring-3 bg-transparent text-gray-800 border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800"
+          />
+        </div>
+
+        <div class="mb-6">
+          <label class="mb-2.5 block font-medium text-theme-sm text-black dark:text-white">
+            Dirección
+          </label>
+          <textarea
+            formControlName="address"
+            rows="3"
+            placeholder="Dirección fiscal o de entrega"
+            class="w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden focus:ring-3 bg-transparent text-gray-800 border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 focus:border-brand-300 focus:ring-brand-500/20 dark:focus:border-brand-800"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-4 border-t border-gray-100 mt-6 pt-6 dark:border-white/[0.05]">
+          <app-button variant="outline" size="md" (btnClick)="goBack()">
+            Cancelar
+          </app-button>
+
+          <app-button variant="primary" size="md" [disabled]="submitting" (btnClick)="onSubmit()">
+            {{ submitting ? 'Procesando...' : isEditMode ? 'Actualizar' : 'Registrar' }}
+          </app-button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

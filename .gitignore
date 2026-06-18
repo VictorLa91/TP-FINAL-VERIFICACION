@@ -1,0 +1,12 @@
+# Compilados de Java / Spring Boot
+target/
+*.jar
+*.class
+
+# Dependencias de Node / Playwright
+node_modules/
+test-results/
+
+# Archivos de configuración de Editores (opcional pero recomendado)
+.idea/
+.vscode/
